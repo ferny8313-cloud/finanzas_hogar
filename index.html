@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finanzas Hogar — Modelo Híbrido 7 Cuentas</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --navy: #0f172a;
+      --navy-med: #1e3a8a;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-med) 100%);
+      color: #fff;
+      padding: 20px 16px 16px;
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+    header p { font-size: 0.85rem; color: #cbd5e1; }
+    .badge-priv {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: #f8fafc;
+    }
+
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      overflow-x: auto;
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .tab-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    main { max-width: 1120px; margin: 20px auto 0; padding: 0 14px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--navy); }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--navy); }
+    .card-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface);
+    }
+    input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: #f8fafc; }
+    tr.row-total td {
+      background: var(--primary-soft);
+      font-weight: 700;
+      color: var(--navy);
+      border-top: 2px solid #bfdbfe;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .center { text-align: center; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .pill-blue { background: var(--primary-soft); color: var(--primary); }
+    .pill-teal { background: var(--teal-soft); color: var(--teal); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red-soft); color: var(--red); padding: 5px 9px; font-size: 0.8rem; }
+
+    .progress-box { margin-bottom: 14px; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 6px; }
+    .progress-bar { width: 100%; height: 12px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--teal); transition: width 0.25s ease, background 0.25s ease; }
+
+    .inline-input { padding: 5px 8px; font-size: 0.86rem; }
+    .alert {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: var(--navy);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Finanzas Hogar — Modelo Híbrido</h1>
+        <p>Gestión proporcional en pareja · Estructura de 7 cuentas · Control semanal</p>
+      </div>
+      <span class="badge-priv">Guardado local privado en tu navegador</span>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-inner">
+      <button class="tab-btn active" data-tab="panel">1. Panel y 7 Cuentas</button>
+      <button class="tab-btn" data-tab="presupuesto">2. Presupuesto y Tickets</button>
+      <button class="tab-btn" data-tab="extras">3. Pagas Extras</button>
+      <button class="tab-btn" data-tab="anuales">4. Recibos Anuales y Comedor</button>
+      <button class="tab-btn" data-tab="datos">5. Copias y Configuración</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- TAB 1: PANEL Y 7 CUENTAS -->
+    <section id="tab-panel" class="tab-panel active">
+      <div class="grid-kpi" id="kpi-container"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Titulares e Ingresos Mensuales Netos</div>
+            <div class="card-sub">Si uno cobra en 12 pagas, introduce la reserva mensual de paga extra para homogeneizar la base ordinaria</div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Nombre Titular 1</label>
+            <input type="text" id="cfg-n1" />
+          </div>
+          <div class="field">
+            <label>Nómina Neta Titular 1 (€)</label>
+            <input type="number" step="0.01" id="cfg-inc1" />
+          </div>
+          <div class="field">
+            <label>Reserva Paga Extra Titular 1 (€/mes)</label>
+            <input type="number" step="0.01" id="cfg-res1" />
+          </div>
+          <div class="field">
+            <label>Nombre Titular 2</label>
+            <input type="text" id="cfg-n2" />
+          </div>
+          <div class="field">
+            <label>Nómina Neta Titular 2 (€)</label>
+            <input type="number" step="0.01" id="cfg-inc2" />
+          </div>
+          <div class="field">
+            <label>Reserva Paga Extra Titular 2 (€/mes)</label>
+            <input type="number" step="0.01" id="cfg-res2" />
+          </div>
+          <div class="field">
+            <label>% Objetivo Bloque Común</label>
+            <input type="number" step="1" min="0" max="100" id="cfg-pctComun" />
+          </div>
+          <div class="field">
+            <label>Aportación Fondo Inversión (€/mes)</label>
+            <input type="number" step="1" id="cfg-fondo" />
+          </div>
+          <div class="field">
+            <label>Ahorro Conjunto Objetivo (€/mes)</label>
+            <input type="number" step="1" id="cfg-ahorroComun" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Distribución Automática entre las 7 Cuentas</div>
+            <div class="card-sub">Reparto proporcional exacto según la base ordinaria de cada titular</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cuenta / Destino</th>
+                <th>Bloque</th>
+                <th class="num" id="th-t1">Titular 1</th>
+                <th class="num" id="th-t2">Titular 2</th>
+                <th class="num">Total Mensual</th>
+                <th class="center">Día Orden</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-cuentas">
